@@ -1,0 +1,6 @@
+{
+  "name": "Meridian University Library",
+  "description": "University library past examination papers archive with instant search, faculty filtering, printable exam sheets, and student study folders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

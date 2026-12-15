@@ -1,0 +1,244 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isRootAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'muriithilewismaina@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'muriithilewismaina@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidPastPaper(data) {
+      return data.keys().hasAll([
+        'courseCode',
+        'courseTitle',
+        'faculty',
+        'department',
+        'academicYear',
+        'year',
+        'semester',
+        'examType',
+        'lecturer',
+        'durationMinutes',
+        'totalMarks',
+        'instructions',
+        'questionsText',
+        'markingNotes',
+        'hasSolutions',
+        'visibility',
+        'pageImages',
+        'uploadedByUid',
+        'uploadedByName',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'courseCode',
+        'courseTitle',
+        'faculty',
+        'department',
+        'academicYear',
+        'year',
+        'semester',
+        'examType',
+        'lecturer',
+        'durationMinutes',
+        'totalMarks',
+        'instructions',
+        'questionsText',
+        'markingNotes',
+        'hasSolutions',
+        'visibility',
+        'pageImages',
+        'uploadedByUid',
+        'uploadedByName',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 24 && data.courseCode.matches('^[A-Z0-9\\s\\-]+$') &&
+      data.courseTitle is string && data.courseTitle.size() >= 3 && data.courseTitle.size() <= 160 &&
+      data.faculty in [
+        'School of Science',
+        'School of Engineering',
+        'School of Agriculture & Biotechnology',
+        'School of Business & Management Sciences',
+        'School of Education',
+        'School of Environmental Studies',
+        'School of Human Resource Development'
+      ] &&
+      data.department is string && data.department.size() >= 2 && data.department.size() <= 120 &&
+      data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 16 && data.academicYear.matches('^[0-9]{4}(/[0-9]{4})?$') &&
+      data.year is int && data.year >= 2020 && data.year <= 2030 &&
+      data.semester in ['Semester 1', 'Semester 2', 'Trimester 3', 'Supplementary'] &&
+      data.examType in ['Main Examination', 'Midterm Assessment', 'Supplementary Exam', 'Special Sitting'] &&
+      data.lecturer is string && data.lecturer.size() >= 2 && data.lecturer.size() <= 120 &&
+      data.durationMinutes is int && data.durationMinutes >= 30 && data.durationMinutes <= 300 &&
+      data.totalMarks is int && data.totalMarks >= 10 && data.totalMarks <= 500 &&
+      data.instructions is string && data.instructions.size() >= 5 && data.instructions.size() <= 1500 &&
+      data.questionsText is string && data.questionsText.size() >= 20 && data.questionsText.size() <= 25000 &&
+      data.markingNotes is string && data.markingNotes.size() <= 6000 &&
+      data.hasSolutions is bool &&
+      data.visibility in ['public', 'archived'] &&
+      data.pageImages is list && data.pageImages.size() <= 10 &&
+      (data.pageImages.size() == 0 || (data.pageImages[0] is string && data.pageImages[0].size() <= 256)) &&
+      data.uploadedByUid is string && data.uploadedByUid.size() >= 1 && data.uploadedByUid.size() <= 128 &&
+      data.uploadedByName is string && data.uploadedByName.size() >= 1 && data.uploadedByName.size() <= 120 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId, paperId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'paperId',
+        'courseCode',
+        'courseTitle',
+        'faculty',
+        'academicYear',
+        'examType',
+        'personalNote',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'paperId',
+        'courseCode',
+        'courseTitle',
+        'faculty',
+        'academicYear',
+        'examType',
+        'personalNote',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.paperId is string && data.paperId == paperId && isValidId(data.paperId) &&
+      data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 24 &&
+      data.courseTitle is string && data.courseTitle.size() >= 3 && data.courseTitle.size() <= 160 &&
+      data.faculty is string && data.faculty.size() >= 2 && data.faculty.size() <= 100 &&
+      data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 16 &&
+      data.examType is string && data.examType.size() >= 2 && data.examType.size() <= 60 &&
+      data.personalNote is string && data.personalNote.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data, adminId) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'role', 'createdAt']) &&
+      data.uid is string && data.uid == adminId && isValidId(data.uid) &&
+      data.role == 'maintenance' &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /pastPapers/{paperId} {
+      allow get: if isValidId(paperId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public' || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(paperId) &&
+        isValidPastPaper(incoming()) &&
+        incoming().uploadedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(paperId) &&
+        isValidPastPaper(incoming()) &&
+        incoming().uploadedByUid == existing().uploadedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'courseCode',
+            'courseTitle',
+            'faculty',
+            'department',
+            'academicYear',
+            'year',
+            'semester',
+            'examType',
+            'lecturer',
+            'durationMinutes',
+            'totalMarks',
+            'instructions',
+            'questionsText',
+            'markingNotes',
+            'hasSolutions',
+            'visibility',
+            'pageImages',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(paperId);
+    }
+
+    match /users/{userId}/bookmarks/{paperId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isValidId(paperId) &&
+        request.auth.uid == userId && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && isValidId(userId) &&
+        request.auth.uid == userId && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidId(paperId) &&
+        request.auth.uid == userId &&
+        isValidBookmark(incoming(), userId, paperId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidId(paperId) &&
+        request.auth.uid == userId &&
+        isValidBookmark(incoming(), userId, paperId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().paperId == existing().paperId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['personalNote', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(paperId) &&
+        request.auth.uid == userId && existing().ownerId == request.auth.uid;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isRootAdmin());
+      allow list: if isRootAdmin();
+      allow create: if isRootAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming(), adminId) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isRootAdmin() && isValidId(adminId);
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

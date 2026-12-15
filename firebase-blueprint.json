@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "PastPaper": {
+      "title": "PastPaper",
+      "description": "An archived University of Eldoret examination past paper uploaded by Library Maintenance (2020 to current year).",
+      "type": "object",
+      "properties": {
+        "courseCode": {
+          "type": "string",
+          "description": "Course unit code such as COMP 310",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\s\\-]+$"
+        },
+        "courseTitle": {
+          "type": "string",
+          "description": "Full official title of the course",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "faculty": {
+          "type": "string",
+          "description": "University of Eldoret Academic School",
+          "enum": [
+            "School of Science",
+            "School of Engineering",
+            "School of Agriculture & Biotechnology",
+            "School of Business & Management Sciences",
+            "School of Education",
+            "School of Environmental Studies",
+            "School of Human Resource Development"
+          ]
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department offering the unit",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "academicYear": {
+          "type": "string",
+          "description": "Academic session string such as 2024/2025",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}(/[0-9]{4})?$"
+        },
+        "year": {
+          "type": "integer",
+          "description": "Calendar examination year (2020 to current year)"
+        },
+        "semester": {
+          "type": "string",
+          "description": "Academic term",
+          "enum": [
+            "Semester 1",
+            "Semester 2",
+            "Trimester 3",
+            "Supplementary"
+          ]
+        },
+        "examType": {
+          "type": "string",
+          "description": "Examination sitting category",
+          "enum": [
+            "Main Examination",
+            "Midterm Assessment",
+            "Supplementary Exam",
+            "Special Sitting"
+          ]
+        },
+        "lecturer": {
+          "type": "string",
+          "description": "Lead examiner or course lecturer",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Allowed examination duration in minutes"
+        },
+        "totalMarks": {
+          "type": "integer",
+          "description": "Maximum attainable marks"
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Rubric and candidate instructions",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "questionsText": {
+          "type": "string",
+          "description": "Full text of the examination questions and sections",
+          "minLength": 20,
+          "maxLength": 25000
+        },
+        "markingNotes": {
+          "type": "string",
+          "description": "Optional examiner guide or solution notes",
+          "maxLength": 6000
+        },
+        "hasSolutions": {
+          "type": "boolean",
+          "description": "Whether examiner marking notes are included"
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Publication visibility state",
+          "enum": [
+            "public",
+            "archived"
+          ]
+        },
+        "pageImages": {
+          "type": "array",
+          "description": "List of uploaded scanned past paper image URLs (max 10 pages)"
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "UID of the maintenance staff member who uploaded the paper",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "uploadedByName": {
+          "type": "string",
+          "description": "Display name of the maintenance uploader",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification"
+        }
+      },
+      "required": [
+        "courseCode",
+        "courseTitle",
+        "faculty",
+        "department",
+        "academicYear",
+        "year",
+        "semester",
+        "examType",
+        "lecturer",
+        "durationMinutes",
+        "totalMarks",
+        "instructions",
+        "questionsText",
+        "markingNotes",
+        "hasSolutions",
+        "visibility",
+        "pageImages",
+        "uploadedByUid",
+        "uploadedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "A student's saved past paper bookmark and optional revision note.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated student UID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "paperId": {
+          "type": "string",
+          "description": "Identifier of the bookmarked past paper",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseCode": {
+          "type": "string",
+          "description": "Course code snapshot",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "courseTitle": {
+          "type": "string",
+          "description": "Course title snapshot",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "faculty": {
+          "type": "string",
+          "description": "School snapshot",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "academicYear": {
+          "type": "string",
+          "description": "Academic year snapshot",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "examType": {
+          "type": "string",
+          "description": "Exam type snapshot",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "personalNote": {
+          "type": "string",
+          "description": "Student revision note for this paper",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of bookmark creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "paperId",
+        "courseCode",
+        "courseTitle",
+        "faculty",
+        "academicYear",
+        "examType",
+        "personalNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Library Maintenance administrator access control record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrative role",
+          "enum": [
+            "maintenance"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of role assignment"
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/pastPapers/{paperId}": {
+      "schema": {
+        "$ref": "#/entities/PastPaper"
+      },
+      "description": "Catalogued University of Eldoret past examination papers (2020 to current year)."
+    },
+    "/users/{userId}/bookmarks/{paperId}": {
+      "schema": {
+        "$ref": "#/entities/Bookmark"
+      },
+      "description": "Student's personal saved past paper shelf and study notes."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Authorized Library Maintenance staff permitted to upload and manage past papers."
+    }
+  }
+}
